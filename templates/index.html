@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Overseas Recruitment AI Dashboard</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: Arial, sans-serif; background: #0f1923; color: #fff; }
+
+  .header {
+    background: linear-gradient(135deg, #1F3864, #2E75B6);
+    padding: 24px 32px;
+    text-align: center;
+  }
+  .header h1 { font-size: 26px; letter-spacing: 1px; }
+  .header p  { color: #aac4e0; font-size: 13px; margin-top: 6px; }
+
+  .container { max-width: 1200px; margin: 0 auto; padding: 24px; }
+
+  /* KPI CARDS */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 28px;
+  }
+  .kpi-card {
+    border-radius: 12px;
+    padding: 20px;
+    text-align: center;
+  }
+  .kpi-card .number { font-size: 36px; font-weight: bold; }
+  .kpi-card .label  { font-size: 11px; margin-top: 6px; opacity: 0.85; letter-spacing: 1px; }
+
+  .blue   { background: #2E75B6; }
+  .green  { background: #70AD47; }
+  .gold   { background: #C9A227; }
+  .purple { background: #7030A0; }
+  .orange { background: #ED7D31; }
+  .red    { background: #C00000; }
+  .teal   { background: #00B050; }
+  .navy   { background: #1F3864; }
+
+  /* SECTION */
+  .section {
+    background: #1a2635;
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 24px;
+  }
+  .section-title {
+    font-size: 14px;
+    font-weight: bold;
+    color: #2E75B6;
+    border-bottom: 1px solid #2a3a4a;
+    padding-bottom: 10px;
+    margin-bottom: 16px;
+    letter-spacing: 1px;
+  }
+
+  /* TABLE */
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th {
+    background: #1F3864;
+    color: #aac4e0;
+    padding: 10px;
+    text-align: center;
+    font-size: 11px;
+    letter-spacing: 1px;
+  }
+  td { padding: 10px; text-align: center; border-bottom: 1px solid #2a3a4a; }
+  tr:hover td { background: #243040; }
+
+  /* BADGES */
+  .badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: bold;
+  }
+  .badge-green  { background: #1a4a1a; color: #70AD47; }
+  .badge-red    { background: #4a1a1a; color: #ff6b6b; }
+  .badge-orange { background: #4a2a00; color: #ED7D31; }
+  .badge-blue   { background: #1a2a4a; color: #2E75B6; }
+
+  /* NARRATIVE */
+  .narrative {
+    background: #243040;
+    border-left: 4px solid #C9A227;
+    padding: 16px 20px;
+    border-radius: 8px;
+    font-size: 13px;
+    line-height: 1.7;
+    color: #ccc;
+  }
+
+  /* TWO COLUMNS */
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+
+  .loading {
+    text-align: center;
+    padding: 60px;
+    color: #aaa;
+    font-size: 16px;
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>🌍 Overseas Recruitment AI Dashboard</h1>
+  <p id="report-date">Loading...</p>
+</div>
+
+<div class="container">
+
+  <!-- KPI CARDS -->
+  <div class="kpi-grid" id="kpi-grid">
+    <div class="loading">Loading dashboard...</div>
+  </div>
+
+  <!-- NARRATIVE -->
+  <div class="section">
+    <div class="section-title">📝 AI GENERATED DAILY SUMMARY</div>
+    <div class="narrative" id="narrative">Loading...</div>
+  </div>
+
+  <!-- CLIENT + PIPELINE -->
+  <div class="two-col">
+
+    <!-- CLIENT TABLE -->
+    <div class="section">
+      <div class="section-title">🏢 CLIENT-WISE BREAKDOWN</div>
+      <table>
+        <thead>
+          <tr>
+            <th>CLIENT</th><th>TOTAL</th><th>ACCEPTED</th>
+            <th>VISA OK</th><th>JOINED</th><th>AVG SAL</th>
+          </tr>
+        </thead>
+        <tbody id="client-table"></tbody>
+      </table>
+    </div>
+
+    <!-- PIPELINE -->
+    <div class="section">
+      <div class="section-title">📋 VISA & MEDICAL PIPELINE</div>
+      <table>
+        <thead>
+          <tr><th>TYPE</th><th>STATUS</th><th>COUNT</th></tr>
+        </thead>
+        <tbody id="pipeline-table"></tbody>
+      </table>
+    </div>
+
+  </div>
+
+  <!-- ACTION REQUIRED -->
+  <div class="section">
+    <div class="section-title">⚠️ ACTION REQUIRED</div>
+    <table>
+      <thead>
+        <tr><th>CANDIDATE</th><th>CLIENT</th><th>POSITION</th><th>ISSUE</th></tr>
+      </thead>
+      <tbody id="action-table"></tbody>
+    </table>
+  </div>
+
+  <!-- FLIGHT STATUS -->
+  <div class="section">
+    <div class="section-title">✈️ FLIGHT & DEPLOYMENT STATUS</div>
+    <table>
+      <thead>
+        <tr><th>CANDIDATE</th><th>CLIENT</th><th>POSITION</th><th>STATUS</th><th>DATE</th></tr>
+      </thead>
+      <tbody id="flight-table"></tbody>
+    </table>
+  </div>
+
+</div>
+
+<script>
+fetch('/api/data')
+  .then(r => r.json())
+  .then(data => {
+
+    // DATE
+    document.getElementById('report-date').textContent =
+      'Report Date: ' + data.date + '  |  Data as of Latest Update';
+
+    // KPI CARDS
+    const kpis = [
+      { label: 'TOTAL CANDIDATES',  value: data.kpis.total,    color: 'blue'   },
+      { label: 'OFFERS ACCEPTED',   value: data.kpis.accepted, color: 'green'  },
+      { label: 'VISA RECEIVED',     value: data.kpis.visa_ok,  color: 'gold'   },
+      { label: 'MEDICALLY FIT',     value: data.kpis.med_fit,  color: 'teal'   },
+      { label: 'JOINED',            value: data.kpis.joined,   color: 'purple' },
+      { label: 'READY TO FLY',      value: data.kpis.ready,    color: 'orange' },
+      { label: 'VISA REJECTED',     value: data.kpis.rejected, color: 'red'    },
+      { label: 'CONVERSION RATE',   value: data.kpis.conv,     color: 'navy'   },
+    ];
+    document.getElementById('kpi-grid').innerHTML = kpis.map(k =>
+      `<div class="kpi-card ${k.color}">
+        <div class="number">${k.value}</div>
+        <div class="label">${k.label}</div>
+      </div>`
+    ).join('');
+
+    // NARRATIVE
+    document.getElementById('narrative').textContent = data.narrative;
+
+    // CLIENT TABLE
+    document.getElementById('client-table').innerHTML = data.clients.map(c =>
+      `<tr>
+        <td>${c.name}</td><td>${c.total}</td><td>${c.accepted}</td>
+        <td>${c.visa_ok}</td><td>${c.joined}</td><td>${c.salary}</td>
+      </tr>`
+    ).join('');
+
+    // PIPELINE TABLE
+    const pipeline = [
+      ['VISA',    'Received',      data.kpis.visa_ok],
+      ['VISA',    'Rejected',      data.kpis.rejected],
+      ['MEDICAL', 'Fit',           data.kpis.med_fit],
+      ['MEDICAL', 'Unfit',         data.kpis.rejected],
+    ];
+    document.getElementById('pipeline-table').innerHTML = pipeline.map(p =>
+      `<tr><td>${p[0]}</td><td>${p[1]}</td><td>${p[2]}</td></tr>`
+    ).join('');
+
+    // ACTION TABLE
+    document.getElementById('action-table').innerHTML = data.action.map(a =>
+      `<tr>
+        <td>${a.name}</td><td>${a.client}</td>
+        <td>${a.position}</td>
+        <td><span class="badge badge-red">${a.issue}</span></td>
+      </tr>`
+    ).join('');
+
+    // FLIGHT TABLE
+    document.getElementById('flight-table').innerHTML = data.flight.map(f =>
+      `<tr>
+        <td>${f.name}</td><td>${f.client}</td><td>${f.position}</td>
+        <td><span class="badge badge-green">${f.status}</span></td>
+        <td>${f.date}</td>
+      </tr>`
+    ).join('');
+
+  });
+</script>
+</body>
+</html>
